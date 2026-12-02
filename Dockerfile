@@ -1,7 +1,32 @@
 # syntax=docker/dockerfile:1.19
 
 FROM scratch AS base
-COPY --from=qemux/qemu:7.50 --exclude=usr/bin/qemu-system-x86_64 / /
+
+# The guest is x86_64, UEFI-only and VNC-only, so everything the base image ships
+# for other machines is dropped here: QEMU targets we never launch, the foreign
+# architecture firmware, the stock OVMF trees (replaced by the OSX-KVM files
+# below) and the Mesa GL stack (no display uses OpenGL; GPU=Y goes through
+# Vulkan). Excluded paths never enter the layer, so this is the only place where
+# removing them actually shrinks the image instead of only the filesystem.
+COPY --from=qemux/qemu:7.50 \
+     --exclude=usr/bin/qemu-system-x86_64 \
+     --exclude=usr/bin/qemu-system-i386 \
+     --exclude=usr/bin/qemu-system-x86_64-microvm \
+     --exclude=usr/bin/qemu-nbd \
+     --exclude=usr/bin/qemu-io \
+     --exclude=usr/bin/qemu-storage-daemon \
+     --exclude=usr/share/OVMF \
+     --exclude=usr/share/ovmf \
+     --exclude=usr/share/doc \
+     --exclude=usr/share/qemu/openbios-* \
+     --exclude=usr/share/qemu/slof.bin \
+     --exclude=usr/share/qemu/skiboot.lid \
+     --exclude=usr/share/qemu/u-boot* \
+     --exclude=usr/share/qemu/trace-events-all \
+     --exclude=usr/lib/file \
+     --exclude=usr/lib/x86_64-linux-gnu/libgallium-* \
+     --exclude=usr/lib/python3/dist-packages \
+     / /
 
 ARG VERSION_ARG="0.0"
 ARG VERSION_VM_HIDE="2.0.0"
