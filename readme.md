@@ -217,6 +217,29 @@ deploy:
 
 Reims vGPU uses macOS's built-in `AppleParavirtGPU` driver and translates Metal graphics commands to Vulkan on the Linux host, so no additional graphics driver needs to be installed inside macOS.
 
+### What is the Intel Mesa 26.2.8 image for?
+
+The `masfrank/macos:mesa26.2.8-intel` tag is a **test image built only for Intel integrated graphics**. It bundles a Mesa 26.2.8 build (`iris`, `intel_hasvk` and `crocus`) in which the AMD drivers (`r600`, `radeonsi`, `vulkan_radeon`) and the DRM native EGL platform have been removed:
+
+```yaml
+services:
+  macos:
+    image: masfrank/macos:mesa26.2.8-intel
+    environment:
+      GPU: "Y"
+    devices:
+      - /dev/dri
+```
+
+> [!IMPORTANT]
+> This tag was only validated on the Intel iGPU of the build machine. Every other GPU is **untested**: AMD cards will fail because there is no `radeonsi`/`vulkan_radeon` in the image, NVIDIA cards are unsupported, and other Intel generations may or may not work. Use the `latest` tag for anything that is not the verified Intel iGPU.
+
+The matching `latest` tag is not touched by this build; it keeps the full driver set. To rebuild the Intel variant yourself, run the *Build* workflow from the Actions tab with the `mesa_intel` input enabled, or locally:
+
+```shell
+gh workflow run build.yml --ref master -f mesa_intel=true
+```
+
 ### How do I share files with the host?
 
   To share files with the host, add the following volume to your compose file:

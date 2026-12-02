@@ -29,6 +29,7 @@ COPY --from=qemux/qemu:7.50 \
      / /
 
 ARG VERSION_ARG="0.0"
+ARG QEMU_RENDER_DEB
 ARG VERSION_VM_HIDE="2.0.0"
 ARG VERSION_OPENCORE="1.0.7"
 ARG VERSION_KVM_OPENCORE="0.7"
@@ -43,8 +44,17 @@ ARG DEBCONF_NOWARNINGS="yes"
 ARG DEBIAN_FRONTEND="noninteractive"
 ARG DEBCONF_NONINTERACTIVE_SEEN="true"
 
-RUN <<EOF
+RUN --mount=type=bind,target=/build-context <<EOF
   set -eu
+
+  if [ -n "$QEMU_RENDER_DEB" ]; then
+    dpkg -i "/build-context/$QEMU_RENDER_DEB"
+    driver_deps="$(ldd /usr/lib/x86_64-linux-gnu/libvulkan_intel.so)"
+    if printf '%s\n' "$driver_deps" | grep -Fq 'not found'; then
+      printf '%s\n' "$driver_deps" >&2
+      exit 1
+    fi
+  fi
 
   apt-get update
   apt-get --no-install-recommends -y install \
