@@ -219,7 +219,7 @@ Reims vGPU uses macOS's built-in `AppleParavirtGPU` driver and translates Metal 
 
 ### What is the Intel Mesa 26.2.8 image for?
 
-The `masfrank/macos:mesa26.2.8-intel` tag is a **test image built only for Intel integrated graphics**. It bundles a Mesa 26.2.8 build (`iris`, `intel_hasvk` and `crocus`) in which the AMD drivers (`r600`, `radeonsi`, `vulkan_radeon`) and the DRM native EGL platform have been removed:
+The `masfrank/macos:mesa26.2.8-intel` tag is a **test image built only for Intel integrated graphics**. It is tuned for [Reims vGPU](https://github.com/steelbrain/reims-vgpu) acceleration on the Intel UHD Graphics 630 iGPU (8th/9th-generation Core), which is the only adapter this build was validated on. It bundles a Mesa 26.2.8 build (`iris`, `intel_hasvk` and `crocus`) in which the AMD drivers (`r600`, `radeonsi`, `vulkan_radeon`) and the DRM native EGL platform have been removed:
 
 ```yaml
 services:
@@ -232,7 +232,7 @@ services:
 ```
 
 > [!IMPORTANT]
-> This tag was only validated on the Intel iGPU of the build machine. Every other GPU is **untested**: AMD cards will fail because there is no `radeonsi`/`vulkan_radeon` in the image, NVIDIA cards are unsupported, and other Intel generations may or may not work. Use the `latest` tag for anything that is not the verified Intel iGPU.
+> This tag was only validated on Intel UHD 630 integrated graphics together with Reims vGPU. Every other GPU is **untested**:
 
 The matching `latest` tag is not touched by this build; it keeps the full driver set. To rebuild the Intel variant yourself, run the *Build* workflow from the Actions tab with the `mesa_intel` input enabled, or locally:
 
